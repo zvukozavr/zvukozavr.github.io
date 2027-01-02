@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <div class="intro">
     <div>
       <h1>Zvukozavr</h1>
-      <p>Maps, 3D models and UI for Roblox.<br>Open for commissions.</p>
+      <p>Maps, 3D models and UI for Roblox.<br><span id="open">Open for commissions.</span></p>
       <a class="cta fill press" href="#contact">Message me on Discord</a>
     </div>
     <nav class="dock glass" aria-label="What I make"><a href="#maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg>Maps</a><a href="#models"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>3D models</a><a href="#studs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5h18V19H3zM6 9.5v-3h4v3M14 9.5v-3h4v3"/></svg>Stud builds</a><a href="#ui"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5h13A2 2 0 0 1 20.500 7v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3.500 9.500h17M7 13h5M7 16h3"/></svg>Game UI</a></nav>
@@ -135,8 +135,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .code button{height:56px;padding:0 28px}
 #said{flex:0 0 100%;margin:0}#said:empty{display:none}
 @media(max-width:620px){.ways{display:grid;width:100%}.nick{justify-content:space-between;width:100%}.promo{padding:22px 18px 18px;border-radius:30px}.promo>div:first-child{padding-left:6px}.code{flex:0 0 100%}#said{padding-left:6px}}
+[hidden]{display:none!important}.praise{padding-bottom:0}#praise{display:grid;gap:clamp(14px,1.8vw,26px);grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+#praise figure{border-radius:34px;padding:26px 30px 28px;display:grid;gap:12px;align-content:start}#praise b{color:var(--acc);font-size:22px;letter-spacing:3px;line-height:1}#praise blockquote{margin:0;text-wrap:pretty;overflow-wrap:anywhere;white-space:pre-line}#praise figcaption{color:var(--soft)}
 footer{padding:0 var(--gut) max(28px,env(safe-area-inset-bottom));max-width:1700px;margin:auto;color:var(--soft);font-size:15px}
 </style>
+<section class="talk praise" id="reviews" hidden><h2 class="big">Reviews</h2><div id="praise"></div></section>
 <section class="talk" id="contact" data-k="17">
   <div class="ask">
     <h2 class="big">Need something built?</h2>
@@ -327,6 +330,16 @@ $('promo').onsubmit = async e => {
   e.preventDefault(); const c = $('code').value.trim(), say = t => $('said').textContent = t; if (!c) { say('Type your code first.'); return $('code').focus(); }
   try { await navigator.clipboard.writeText(`Hi! My promo code is ${c}.`); say(`Message with ${c} copied. Send it to me on Discord and I'll check the code.`); } catch { say(`Send me the code ${c} on Discord and I'll check it.`); }
 };
+
+/* ---------- free places and reviews: my Discord bot knows them, without its answer the page stays as it is ---------- */
+fetch('https://monitor.zvukozavr.workers.dev').then(r => r.json()).then(d => {
+  $('open').textContent = !d.open ? 'Busy right now.' : !d.slots ? 'Open for commissions.' : d.free ? `Open for commissions, ${d.free} ${d.free === 1 ? 'place' : 'places'} free.` : 'All places are taken, you can wait in line.';
+  for (const r of d.reviews) {
+    const f = document.createElement('figure'); f.className = 'glass'; f.innerHTML = '<b role="img"></b><blockquote></blockquote><figcaption></figcaption>'; const [s, w, n] = f.children;
+    s.textContent = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars); s.ariaLabel = `${r.stars} of 5 stars`; w.textContent = r.words; n.textContent = `${r.name}, ${r.kind}`; $('praise').append(f);
+  }
+  $('reviews').hidden = !d.reviews.length; all('#praise .glass').forEach(e => sized.observe(e)); measure();
+}).catch(() => {});
 
 /* ---------- glass: bends what is behind it, strongest at the rim, like a thick rounded pane ---------- */
 const bends = /Chrome\/\d/.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#x)'), rich = innerWidth > 900;
