@@ -334,6 +334,7 @@ $('promo').onsubmit = async e => {
 /* ---------- free places and reviews: my Discord bot knows them, without its answer the page stays as it is ---------- */
 fetch('https://monitor.zvukozavr.workers.dev').then(r => r.json()).then(d => {
   $('open').textContent = !d.open ? 'Busy right now.' : !d.slots ? 'Open for commissions.' : d.free ? `Open for commissions, ${d.free} ${d.free === 1 ? 'place' : 'places'} free.` : 'All places are taken, you can wait in line.';
+  const own = d.links?.[location.search.slice(1)]; if (own) all('a[href*="discord.gg"]').forEach(a => a.href = 'https://discord.gg/' + own);   // /?x, /?tt ...: every place has its own invite, so I see where people come from
   for (const r of d.reviews) {
     const f = document.createElement('figure'); f.className = 'glass'; f.innerHTML = '<b role="img"></b><blockquote></blockquote><figcaption></figcaption>'; const [s, w, n] = f.children;
     s.textContent = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars); s.ariaLabel = `${r.stars} of 5 stars`; w.textContent = r.words; n.textContent = `${r.name}, ${r.kind}`; $('praise').append(f);
